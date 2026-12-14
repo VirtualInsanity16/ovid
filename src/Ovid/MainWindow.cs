@@ -39,7 +39,6 @@ internal sealed class MainWindow : Window
         _font = _settings.Font;
 
         Title = "Ovid";
-        IconName = "ovid";
         Decorated = false;
         AddEvents((int)(Gdk.EventMask.PointerMotionMask | Gdk.EventMask.KeyPressMask));
         StyleContext.AddClass("ovid-root");
@@ -406,6 +405,16 @@ internal sealed class MainWindow : Window
 
     private bool HasText => _buffer.Text.Any(c => !char.IsWhiteSpace(c));
 
+    // The two pop-ups are built once and reused. Destroying a pop-up while GTK# still holds its
+    // wrapper leads to a "g_object_remove_toggle_ref" warning when the wrapper is garbage-collected.
+    private Popover? _savePopover;
+    private Entry? _saveEntry;
+    private Label? _saveHint;
+    private Popover? _openPopover;
+    private ListBox? _openList;
+    private Label? _openHeading;
+    private readonly List<string?> _openPaths = new();
+
     private void SaveRequested()
     {
         if (_currentPath != null && !_autoNamed)
@@ -414,39 +423,43 @@ internal sealed class MainWindow : Window
             return;
         }
         // First save (or first save after autosave picked a name): ask for a name under the save icon.
-        var pop = new Popover(_saveButton) { Modal = true, Position = PositionType.Bottom };
-        var box = new Box(Orientation.Vertical, 6) { BorderWidth = 12 };
-        box.PackStart(new Label("Name this document:") { Xalign = 0 }, false, false, 0);
-        var suggested = _currentPath != null ? System.IO.Path.GetFileNameWithoutExtension(_currentPath) : DocumentLibrary.DefaultTitle(DateTime.Now);
-        var entry = new Entry { Text = suggested, WidthChars = 36, ActivatesDefault = false };
-        box.PackStart(entry, false, false, 0);
-        var hint = new Label($"Saves to {Tilde(_library.Directory)}   ·   Enter to save, Esc to cancel") { Xalign = 0 };
-        hint.StyleContext.AddClass("dim-text");
-        box.PackStart(hint, false, false, 0);
-        pop.Add(box);
-        entry.Activated += (_, _) =>
+        if (_savePopover == null)
         {
-            var title = entry.Text;          // read before closing: closing the pop-up destroys the entry
-            pop.Popdown();
-            var autoPath = _autoNamed ? _currentPath : null;
-            bool sameName = autoPath != null
-                && DocumentLibrary.ToFileName(title) == System.IO.Path.GetFileName(autoPath)
-                && System.IO.Path.GetDirectoryName(autoPath) == _library.Directory;
-            var path = sameName ? autoPath! : _library.UniquePathFor(title);
-            if (SaveTo(path, "Saved"))
-            {
-                _autoNamed = false;
-                // The autosaved copy now lives under its real name.
-                if (autoPath != null && autoPath != path)
-                    try { File.Delete(autoPath); } catch (IOException) { }
-            }
-        };
-        // Destroy on the next idle tick, not inside the Closed signal itself (avoids a GTK toggle-ref warning).
-        pop.Closed += (_, _) => { _view.GrabFocus(); GLib.Idle.Add(() => { pop.Destroy(); return false; }); };
-        pop.ShowAll();
-        pop.Popup();
-        entry.GrabFocus();
-        entry.SelectRegion(0, -1);
+            _savePopover = new Popover(_saveButton) { Modal = true, Position = PositionType.Bottom };
+            var box = new Box(Orientation.Vertical, 6) { BorderWidth = 12 };
+            box.PackStart(new Label("Name this document:") { Xalign = 0 }, false, false, 0);
+            _saveEntry = new Entry { WidthChars = 36, ActivatesDefault = false };
+            box.PackStart(_saveEntry, false, false, 0);
+            _saveHint = new Label("") { Xalign = 0 };
+            _saveHint.StyleContext.AddClass("dim-text");
+            box.PackStart(_saveHint, false, false, 0);
+            _savePopover.Add(box);
+            _saveEntry.Activated += (_, _) => SaveWithName(_saveEntry.Text);
+            _savePopover.Closed += (_, _) => _view.GrabFocus();
+        }
+        _saveEntry!.Text = _currentPath != null ? System.IO.Path.GetFileNameWithoutExtension(_currentPath) : DocumentLibrary.DefaultTitle(DateTime.Now);
+        _saveHint!.Text = $"Saves to {Tilde(_library.Directory)}   \u00b7   Enter to save, Esc to cancel";
+        _savePopover.ShowAll();
+        _savePopover.Popup();
+        _saveEntry.GrabFocus();
+        _saveEntry.SelectRegion(0, -1);
+    }
+
+    private void SaveWithName(string title)
+    {
+        _savePopover?.Popdown();
+        var autoPath = _autoNamed ? _currentPath : null;
+        bool sameName = autoPath != null
+            && DocumentLibrary.ToFileName(title) == System.IO.Path.GetFileName(autoPath)
+            && System.IO.Path.GetDirectoryName(autoPath) == _library.Directory;
+        var path = sameName ? autoPath! : _library.UniquePathFor(title);
+        if (SaveTo(path, "Saved"))
+        {
+            _autoNamed = false;
+            // The autosaved copy now lives under its real name.
+            if (autoPath != null && autoPath != path)
+                try { File.Delete(autoPath); } catch (IOException) { }
+        }
     }
 
     private bool SaveTo(string path, string kind)
@@ -485,42 +498,45 @@ internal sealed class MainWindow : Window
 
     private void ShowOpenList()
     {
-        var pop = new Popover(_openButton) { Modal = true, Position = PositionType.Bottom };
-        var outer = new Box(Orientation.Vertical, 6) { BorderWidth = 10 };
-        var heading = new Label($"Documents in {Tilde(_library.Directory)}") { Xalign = 0 };
-        heading.StyleContext.AddClass("dim-text");
-        outer.PackStart(heading, false, false, 0);
-
-        var list = new ListBox { SelectionMode = SelectionMode.Browse, ActivateOnSingleClick = true };
-        var paths = new List<string?>();
-
-        list.Add(ListRow("+ New document", ""));
-        paths.Add(null);
-        foreach (var entry in _library.List())
+        if (_openPopover == null)
         {
-            list.Add(ListRow(entry.Name, entry.Modified.ToString("MMM d, h:mm tt")));
-            paths.Add(entry.Path);
+            _openPopover = new Popover(_openButton) { Modal = true, Position = PositionType.Bottom };
+            var outer = new Box(Orientation.Vertical, 6) { BorderWidth = 10 };
+            _openHeading = new Label("") { Xalign = 0 };
+            _openHeading.StyleContext.AddClass("dim-text");
+            outer.PackStart(_openHeading, false, false, 0);
+            _openList = new ListBox { SelectionMode = SelectionMode.Browse, ActivateOnSingleClick = true };
+            _openList.ListRowActivated += (_, a) =>
+            {
+                var path = _openPaths[a.Row.Index];
+                _openPopover.Popdown();
+                if (path == null) NewDocument();
+                else OpenDocument(path);
+            };
+            var scroll = new ScrolledWindow { HscrollbarPolicy = PolicyType.Never, PropagateNaturalHeight = true, MaxContentHeight = 480 };
+            scroll.SetSizeRequest(520, -1);
+            scroll.Add(_openList);
+            outer.PackStart(scroll, true, true, 0);
+            _openPopover.Add(outer);
+            _openPopover.Closed += (_, _) => _view.GrabFocus();
         }
 
-        list.ListRowActivated += (_, a) =>
+        _openHeading!.Text = $"Documents in {Tilde(_library.Directory)}";
+        foreach (var child in _openList!.Children) _openList.Remove(child);
+        _openPaths.Clear();
+        _openList.Add(ListRow("+ New document", ""));
+        _openPaths.Add(null);
+        foreach (var entry in _library.List())
         {
-            var path = paths[a.Row.Index];
-            pop.Popdown();
-            if (path == null) NewDocument();
-            else OpenDocument(path);
-        };
+            _openList.Add(ListRow(entry.Name, entry.Modified.ToString("MMM d, h:mm tt")));
+            _openPaths.Add(entry.Path);
+        }
 
-        var scroll = new ScrolledWindow { HscrollbarPolicy = PolicyType.Never, PropagateNaturalHeight = true, MaxContentHeight = 480 };
-        scroll.SetSizeRequest(520, -1);
-        scroll.Add(list);
-        outer.PackStart(scroll, true, true, 0);
-        pop.Add(outer);
-        // Destroy on the next idle tick, not inside the Closed signal itself (avoids a GTK toggle-ref warning).
-        pop.Closed += (_, _) => { _view.GrabFocus(); GLib.Idle.Add(() => { pop.Destroy(); return false; }); };
-        pop.ShowAll();
-        pop.Popup();
-        list.SelectRow(list.GetRowAtIndex(paths.Count > 1 ? 1 : 0));
-        list.GetRowAtIndex(paths.Count > 1 ? 1 : 0)?.GrabFocus();
+        _openPopover.ShowAll();
+        _openPopover.Popup();
+        var first = _openList.GetRowAtIndex(_openPaths.Count > 1 ? 1 : 0);
+        _openList.SelectRow(first);
+        first?.GrabFocus();
     }
 
     private static Widget ListRow(string name, string when)
@@ -578,7 +594,7 @@ internal sealed class MainWindow : Window
 
     private void ChooseFolder()
     {
-        using var dialog = new FileChooserDialog("Choose where Ovid saves your writing", this, FileChooserAction.SelectFolder,
+        var dialog = new FileChooserDialog("Choose where Ovid saves your writing", this, FileChooserAction.SelectFolder,
             "Cancel", ResponseType.Cancel, "Use this folder", ResponseType.Accept);
         dialog.CreateFolders = true;
         Directory.CreateDirectory(_library.Directory);
@@ -610,7 +626,7 @@ internal sealed class MainWindow : Window
 
     private void ShowError(string message)
     {
-        using var md = new MessageDialog(this, DialogFlags.Modal, MessageType.Error, ButtonsType.Ok, false, "{0}", message);
+        var md = new MessageDialog(this, DialogFlags.Modal, MessageType.Error, ButtonsType.Ok, false, "{0}", message);
         md.Run();
         md.Destroy();
     }

@@ -29,6 +29,7 @@
   <ItemGroup>
     <!-- Fonts travel inside the executable and are registered with fontconfig at startup. -->
     <EmbeddedResource Include="Fonts\*.ttf" LogicalName="Ovid.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="ovid-icon.png" LogicalName="Ovid.icon.png" />
     <None Include="Fonts\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

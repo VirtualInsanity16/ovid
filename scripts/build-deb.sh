@@ -23,6 +23,10 @@ mkdir -p "$STAGE/usr/bin"
 ln -s ../lib/ovid/ovid "$STAGE/usr/bin/ovid"
 install -Dm644 packaging/ovid.desktop "$STAGE/usr/share/applications/ovid.desktop"
 install -Dm644 packaging/ovid.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/ovid.svg"
+for d in packaging/icons/*/; do
+  size=$(basename "$d")
+  install -Dm644 "$d/ovid.png" "$STAGE/usr/share/icons/hicolor/$size/apps/ovid.png"
+done
 install -Dm644 README.md "$STAGE/usr/share/doc/ovid/README.md"
 for f in src/Ovid/Fonts/*.txt; do install -Dm644 "$f" "$STAGE/usr/share/doc/ovid/fonts/$(basename "$f")"; done
 cat > "$STAGE/usr/share/doc/ovid/copyright" <<COPYRIGHT

@@ -1,23 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Ovid: a broken Doric column drawn in glowing green phosphor on a dark screen. -->
   <defs>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="soft"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="wideBlur"/>
+      <feComponentTransfer in="wideBlur" result="wide"><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+      <feMerge><feMergeNode in="wide"/><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <radialGradient id="screen" cx="50%" cy="45%" r="65%">
-      <stop offset="0" stop-color="#0b1f0f"/>
-      <stop offset="1" stop-color="#020502"/>
+    <radialGradient id="screen" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#0c2412"/>
+      <stop offset="1" stop-color="#020602"/>
     </radialGradient>
+    <clipPath id="tile"><rect x="6" y="6" width="116" height="116" rx="24"/></clipPath>
   </defs>
-  <rect x="6" y="6" width="116" height="116" rx="22" fill="#111611"/>
-  <rect x="16" y="16" width="96" height="96" rx="14" fill="url(#screen)" stroke="#1f8a3e" stroke-width="2"/>
-  <g filter="url(#glow)" fill="none" stroke="#33ff66" stroke-width="9">
-    <ellipse cx="56" cy="58" rx="22" ry="25"/>
+
+  <rect x="6" y="6" width="116" height="116" rx="24" fill="url(#screen)"/>
+  <rect x="7" y="7" width="114" height="114" rx="23" fill="none" stroke="#1f8a3e" stroke-width="2"/>
+
+  <g filter="url(#glow)" fill="none" stroke="#33ff66" stroke-linejoin="round" stroke-linecap="round">
+    <!-- steps (stylobate) -->
+    <path stroke-width="3.4" d="M22 106 H106 M28 100 H100 M22 106 V100 H28 M106 106 V100 H100"/>
+    <!-- column outline: abacus, echinus, tapering shaft, with the upper right broken away -->
+    <path stroke-width="3.6" d="
+      M42 99 L46 41
+      C41 40 37 37 36 33 L32 33 L32 23 L64 23
+      L68 30 L64 35 L72 40 L68 47 L77 52 L74 58 L84 64
+      L86 99 Z"/>
+    <!-- annulet under the echinus, stopping at the break -->
+    <path stroke-width="3" d="M46 41 H69"/>
+    <!-- fluting -->
+    <path stroke-width="2.2" d="M53 46 V96 M60 44 V96 M67 50 V96 M75 60 V96"/>
+    <!-- crack -->
+    <path stroke-width="2.2" d="M68 47 L63 56 L66 63 L61 72"/>
+    <!-- fallen fragment and rubble -->
+    <path stroke-width="3" d="M89 99 L91 89 L99 85 L106 90 L104 99 Z"/>
+    <path stroke-width="3" d="M16 106 L18 102 L21 104 M110 106 L112 103 L114 106"/>
   </g>
-  <rect x="84" y="74" width="12" height="20" fill="#33ff66" filter="url(#glow)"/>
-  <g fill="#000" opacity="0.18">
-    <rect x="16" y="30" width="96" height="1.5"/><rect x="16" y="45" width="96" height="1.5"/>
-    <rect x="16" y="60" width="96" height="1.5"/><rect x="16" y="75" width="96" height="1.5"/>
-    <rect x="16" y="90" width="96" height="1.5"/>
+
+  <!-- scanlines -->
+  <g clip-path="url(#tile)" fill="#000" opacity="0.22">
+    <rect x="6" y="12" width="116" height="1.4"/><rect x="6" y="18" width="116" height="1.4"/>
+    <rect x="6" y="24" width="116" height="1.4"/><rect x="6" y="30" width="116" height="1.4"/>
+    <rect x="6" y="36" width="116" height="1.4"/><rect x="6" y="42" width="116" height="1.4"/>
+    <rect x="6" y="48" width="116" height="1.4"/><rect x="6" y="54" width="116" height="1.4"/>
+    <rect x="6" y="60" width="116" height="1.4"/><rect x="6" y="66" width="116" height="1.4"/>
+    <rect x="6" y="72" width="116" height="1.4"/><rect x="6" y="78" width="116" height="1.4"/>
+    <rect x="6" y="84" width="116" height="1.4"/><rect x="6" y="90" width="116" height="1.4"/>
+    <rect x="6" y="96" width="116" height="1.4"/><rect x="6" y="102" width="116" height="1.4"/>
+    <rect x="6" y="108" width="116" height="1.4"/><rect x="6" y="114" width="116" height="1.4"/>
   </g>
 </svg>

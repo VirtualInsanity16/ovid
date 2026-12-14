@@ -8,6 +8,9 @@ src="$here/ovid"
 
 mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/ovid"
 install -m 755 "$src" "$HOME/.local/bin/ovid"
+icon="$(dirname "$src")/ovid.png"
+[[ -f "$icon" ]] || icon="$here/../packaging/icons/256x256/ovid.png"
+[[ -f "$icon" ]] && install -Dm644 "$icon" "$HOME/.local/share/icons/hicolor/256x256/apps/ovid.png"
 [[ -d "$(dirname "$src")/Fonts" ]] && cp "$(dirname "$src")"/Fonts/*.txt "$HOME/.local/share/ovid/" 2>/dev/null || true
 
 cat > "$HOME/.local/share/applications/ovid.desktop" <<DESKTOP
@@ -16,7 +19,7 @@ Type=Application
 Name=Ovid
 Comment=Distraction-free writing, green screen style
 Exec=$HOME/.local/bin/ovid
-Icon=accessories-text-editor
+Icon=ovid
 Terminal=false
 Categories=Office;WordProcessor;
 DESKTOP

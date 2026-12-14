@@ -7,5 +7,6 @@ dotnet test tests/Ovid.Tests
 rm -rf dist
 dotnet publish src/Ovid/Ovid.csproj -c Release -r linux-x64 -o dist/ovid-linux-x64
 cp scripts/install.sh README.md dist/ovid-linux-x64/
+cp packaging/icons/256x256/ovid.png dist/ovid-linux-x64/
 tar -C dist -czf dist/ovid-linux-x64.tar.gz ovid-linux-x64
 echo "Built dist/ovid-linux-x64/ovid and dist/ovid-linux-x64.tar.gz"

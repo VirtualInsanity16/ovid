@@ -9,6 +9,7 @@ DISP=:97
 rm -rf "$OUT"; mkdir -p "$OUT/home"
 export HOME="$OUT/home" XDG_CONFIG_HOME="$OUT/home/.config" XDG_CACHE_HOME="$OUT/home/.cache"
 export OVID_AUTOSAVE_SECONDS=3 DISPLAY=$DISP
+export OVID_DEBUG_GC=1   # constant garbage collection, to catch GTK# object-lifetime warnings
 DOCS="$HOME/Documents/Ovid"
 fail() { echo "FAIL: $*"; exit 1; }
 pass() { echo "ok - $*"; }
@@ -86,4 +87,6 @@ grep -q '"Terminal"' "$XDG_CONFIG_HOME/ovid/settings.json" || fail "settings did
 pass "settings remembered the font"
 
 xdotool key ctrl+q; sleep 2
+if grep -E "CRITICAL|WARNING|Unhandled" "$OUT/app.log"; then fail "GTK or .NET printed warnings (above)"; fi
+pass "no GTK warnings in the log"
 echo "All UI checks passed. Screenshots in $OUT"

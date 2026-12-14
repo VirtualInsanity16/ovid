@@ -77,7 +77,7 @@ dotnet run --project src/Ovid   # run straight from source
 src/Ovid.Core     Document model, RTF reader/writer, settings, file handling, undo (no GUI)
 src/Ovid          The GTK app: window, toolbar, green theme, block cursor, glow
 tests/            Unit tests and the UI smoke test
-packaging/        .desktop entry and icon for the .deb
+packaging/        .desktop entry and the broken-column icon (SVG + PNG sizes) for the .deb
 scripts/          build-deb.sh, build.sh and install.sh
 ```
 
