@@ -39,6 +39,7 @@ internal sealed class MainWindow : Window
         _font = _settings.Font;
 
         Title = "Ovid";
+        IconName = "ovid";
         Decorated = false;
         AddEvents((int)(Gdk.EventMask.PointerMotionMask | Gdk.EventMask.KeyPressMask));
         StyleContext.AddClass("ovid-root");

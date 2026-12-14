@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Ovid
+GenericName=Distraction-Free Writer
+Comment=Full-screen, green-screen writing with nothing else in the way
+Exec=ovid
+Icon=ovid
+Terminal=false
+Categories=Office;WordProcessor;
+Keywords=write;writer;text;editor;rtf;focus;
+StartupNotify=true
+StartupWMClass=ovid

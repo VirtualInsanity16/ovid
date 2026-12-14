@@ -38,17 +38,27 @@ The toolbar has, from left to right:
 
 ## Install
 
-Download or build `ovid-linux-x64.tar.gz`, unpack it, and run `./install.sh`. That copies `ovid`
-to `~/.local/bin` and adds Ovid to your applications menu. You can also just run `./ovid` directly.
+**Debian, Ubuntu, Linux Mint, Pop!_OS and friends:** download `ovid_<version>_amd64.deb` and run
 
-The executable is self-contained (no .NET needed). It uses GTK 3, which every mainstream Linux
-desktop already has (`libgtk-3-0` on Debian/Ubuntu, `gtk3` on Fedora and Arch).
+```sh
+sudo apt install ./ovid_1.0.0_amd64.deb
+```
+
+Ovid then shows up in your applications menu, and `ovid` starts it from a terminal.
+Remove it with `sudo apt remove ovid` (your documents stay where they are).
+
+**Other distributions:** unpack `ovid-linux-x64.tar.gz` and run `./ovid`, or `./install.sh` to add
+it to your applications menu.
+
+Either way the program is self-contained (no .NET needed). It uses GTK 3, which every mainstream
+Linux desktop already has.
 
 ## Build from source
 
 Needs the [.NET 10 SDK](https://learn.microsoft.com/dotnet/core/install/linux).
 
 ```sh
+scripts/build-deb.sh        # runs the tests, then builds dist/ovid_<version>_amd64.deb (add arm64 for ARM)
 scripts/build.sh            # runs the tests, then builds dist/ovid-linux-x64/ovid and a .tar.gz
 dotnet run --project src/Ovid   # run straight from source
 ```
@@ -67,7 +77,8 @@ dotnet run --project src/Ovid   # run straight from source
 src/Ovid.Core     Document model, RTF reader/writer, settings, file handling, undo (no GUI)
 src/Ovid          The GTK app: window, toolbar, green theme, block cursor, glow
 tests/            Unit tests and the UI smoke test
-scripts/          build.sh and install.sh
+packaging/        .desktop entry and icon for the .deb
+scripts/          build-deb.sh, build.sh and install.sh
 ```
 
 ## Fonts

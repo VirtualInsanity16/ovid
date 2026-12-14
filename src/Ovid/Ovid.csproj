@@ -7,14 +7,15 @@
     <Nullable>enable</Nullable>
     <AssemblyName>ovid</AssemblyName>
     <RootNamespace>Ovid</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <!-- Settings for the standalone build: one self-contained file, no .NET install needed. -->
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">linux-x64</RuntimeIdentifier>
     <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
-    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- No ICU needed: keeps the .deb free of a version-specific libicu dependency. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
