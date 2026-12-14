@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ovid.Core/Ovid.Core.csproj" />
+    <Project Path="src/Ovid/Ovid.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ovid.Tests/Ovid.Tests.csproj" />
+  </Folder>
+</Solution>
