@@ -440,7 +440,8 @@ internal sealed class MainWindow : Window
                     try { File.Delete(autoPath); } catch (IOException) { }
             }
         };
-        pop.Closed += (_, _) => { pop.Destroy(); _view.GrabFocus(); };
+        // Destroy on the next idle tick, not inside the Closed signal itself (avoids a GTK toggle-ref warning).
+        pop.Closed += (_, _) => { _view.GrabFocus(); GLib.Idle.Add(() => { pop.Destroy(); return false; }); };
         pop.ShowAll();
         pop.Popup();
         entry.GrabFocus();
@@ -513,7 +514,8 @@ internal sealed class MainWindow : Window
         scroll.Add(list);
         outer.PackStart(scroll, true, true, 0);
         pop.Add(outer);
-        pop.Closed += (_, _) => { pop.Destroy(); _view.GrabFocus(); };
+        // Destroy on the next idle tick, not inside the Closed signal itself (avoids a GTK toggle-ref warning).
+        pop.Closed += (_, _) => { _view.GrabFocus(); GLib.Idle.Add(() => { pop.Destroy(); return false; }); };
         pop.ShowAll();
         pop.Popup();
         list.SelectRow(list.GetRowAtIndex(paths.Count > 1 ? 1 : 0));
