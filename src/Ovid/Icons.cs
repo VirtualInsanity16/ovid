@@ -8,6 +8,7 @@ internal static class Icons
 {
     public static Widget Save() => Make(DrawFloppy);
     public static Widget Open() => Make(DrawFolder);
+    public static Widget New() => Make(DrawNewPage);
 
     private static Widget Make(Action<Context, double> draw)
     {
@@ -45,6 +46,26 @@ internal static class Icons
         cr.Rectangle(m + w * 0.22, m, w * 0.5, w * 0.3);
         // Label
         cr.Rectangle(m + w * 0.16, m + w * 0.56, w * 0.68, w * 0.44);
+    }
+
+    private static void DrawNewPage(Context cr, double s)
+    {
+        // A blank sheet with a folded corner and a small plus sign.
+        double left = s * 0.2, right = s * 0.8, top = s * 0.1, bottom = s * 0.9, fold = s * 0.2;
+        cr.MoveTo(left, top);
+        cr.LineTo(right - fold, top);
+        cr.LineTo(right, top + fold);
+        cr.LineTo(right, bottom);
+        cr.LineTo(left, bottom);
+        cr.ClosePath();
+        cr.MoveTo(right - fold, top);
+        cr.LineTo(right - fold, top + fold);
+        cr.LineTo(right, top + fold);
+        double cx = s * 0.5, cy = s * 0.6, arm = s * 0.15;
+        cr.MoveTo(cx - arm, cy);
+        cr.LineTo(cx + arm, cy);
+        cr.MoveTo(cx, cy - arm);
+        cr.LineTo(cx, cy + arm);
     }
 
     private static void DrawFolder(Context cr, double s)

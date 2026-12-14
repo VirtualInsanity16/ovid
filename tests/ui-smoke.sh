@@ -59,9 +59,9 @@ grep -q 'Autosaved words' "$F" || fail "autosave did not write the change"
 pass "autosave wrote the change"
 
 # 6. Switch font, start a new document from the open list, quit with Ctrl+Q
-xdotool mousemove 380 20 click 1; sleep 0.3          # Terminal font button
-xdotool key ctrl+o; sleep 0.5; shot 3-open-list
-xdotool key Up Return; sleep 0.4                       # "+ New document"
+xdotool mousemove 420 20 click 1; sleep 0.3          # Terminal font button
+xdotool key ctrl+o; sleep 0.5; shot 3-open-list; xdotool key Escape; sleep 0.3
+xdotool mousemove 136 20 click 1; sleep 0.4            # New button, next to Save
 xdotool type --delay 15 "Second document, saved on quit."
 xdotool key ctrl+q
 for _ in $(seq 50); do kill -0 $APID 2>/dev/null || break; sleep 0.1; done

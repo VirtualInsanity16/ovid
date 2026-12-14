@@ -15,7 +15,7 @@ internal sealed class MainWindow : Window
     private readonly TextTag _boldTag, _italicTag, _underlineTag;
 
     private readonly Box _toolbar;
-    private readonly Button _openButton, _saveButton, _boldButton, _italicButton, _underlineButton, _folderButton;
+    private readonly Button _openButton, _saveButton, _newButton, _boldButton, _italicButton, _underlineButton, _folderButton;
     private readonly Dictionary<FontChoice, Button> _fontButtons = new();
     private readonly Label _status;
 
@@ -80,7 +80,9 @@ internal sealed class MainWindow : Window
         _openButton = IconButton(Icons.Open(), "Open a document (Ctrl+O)", (_, _) => ShowOpenList());
         _saveButton = IconButton(Icons.Save(), "Save (Ctrl+S)", (_, _) => SaveRequested());
         _toolbar.PackStart(_openButton, false, false, 0);
+        _newButton = IconButton(Icons.New(), "New document (Ctrl+N)", (_, _) => NewDocument());
         _toolbar.PackStart(_saveButton, false, false, 0);
+        _toolbar.PackStart(_newButton, false, false, 0);
         _toolbar.PackStart(Separator(), false, false, 6);
 
         foreach (var f in FontChoices.All)
@@ -187,6 +189,7 @@ internal sealed class MainWindow : Window
             case Gdk.Key.q: Quit(); break;
             case Gdk.Key.s: SaveRequested(); break;
             case Gdk.Key.o: ShowOpenList(); break;
+            case Gdk.Key.n: NewDocument(); break;
             case Gdk.Key.b: ToggleFormat(_boldTag); break;
             case Gdk.Key.i: ToggleFormat(_italicTag); break;
             case Gdk.Key.u: ToggleFormat(_underlineTag); break;

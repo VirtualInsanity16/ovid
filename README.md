@@ -12,13 +12,15 @@ else on screen but a slim toolbar, which fades while you type.
 | --- | --- |
 | **Ctrl+Q** | Quit (the only way out; unsaved writing is saved first) |
 | Ctrl+S | Save (asks for a name the first time) |
-| Ctrl+O | Open a document, or start a new one |
+| Ctrl+O | Open a document |
+| Ctrl+N | New document (your current one is saved first) |
 | Ctrl+B / Ctrl+I / Ctrl+U | Bold / italic / underline |
 | Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z) | Undo, redo |
 
 The toolbar has, from left to right:
 
-- **Open** (folder icon) and **Save** (floppy disk icon)
+- **Open** (folder icon), **Save** (floppy disk icon) and **New** (blank page icon). New saves
+  what you're working on first, then gives you an empty page.
 - **Fonts**: Times (Times New Roman, or the look-alike Liberation Serif if it isn't installed),
   Typewriter (Courier Prime) and Terminal (VT323). The font applies to the whole document.
 - **B**, **I**, **U**: bold, italic, underline. With text selected they change the selection;
