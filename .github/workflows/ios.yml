@@ -1,0 +1,96 @@
+# Builds the iPhone/iPad app on one of GitHub's Mac machines (Apple only allows iOS apps to be
+# built on a Mac), runs the shared unit tests and the app's self-test in the iOS Simulator, and
+# keeps screenshots plus an unsigned .ipa as downloadable artifacts of the run.
+name: iPhone app
+
+on:
+  push:
+    paths:
+      - "src/Ovid.iOS/**"
+      - "src/Ovid.Core/**"
+      - "src/Ovid/Fonts/**"
+      - "tests/Ovid.Tests/**"
+      - "scripts/ios-simulator-test.sh"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "src/Ovid.iOS/**"
+      - "src/Ovid.Core/**"
+      - "src/Ovid/Fonts/**"
+      - "tests/Ovid.Tests/**"
+      - "scripts/ios-simulator-test.sh"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: write   # only used to commit screenshots when a commit message asks for it
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the machine
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install the .NET iOS tools
+        run: dotnet workload install ios
+
+      - name: Unit tests (code shared with the Linux app)
+        run: dotnet test tests/Ovid.Tests
+
+      # ValidateXcodeVersion=false lets the build use whichever recent Xcode the Mac has,
+      # even if it is a point release behind what the .NET iOS tools were made with.
+      - name: Build for the iOS Simulator
+        run: >
+          dotnet build src/Ovid.iOS -c Debug -r iossimulator-arm64
+          -p:ValidateXcodeVersion=false
+
+      - name: Self-test and screenshots in the iOS Simulator
+        run: scripts/ios-simulator-test.sh src/Ovid.iOS/bin/Debug/net10.0-ios/iossimulator-arm64/Ovid.app ios-test-output
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          dotnet build src/Ovid.iOS -c Release -r ios-arm64 \
+            -p:ValidateXcodeVersion=false -p:EnableCodeSigning=false
+          mkdir -p dist/Payload
+          cp -R src/Ovid.iOS/bin/Release/net10.0-ios/ios-arm64/Ovid.app dist/Payload/
+          (cd dist && zip -qry Ovid-unsigned.ipa Payload)
+          ls -l dist/Ovid-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots-and-selftest
+          path: ios-test-output/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ovid-unsigned-ipa
+          path: dist/Ovid-unsigned.ipa
+
+      # Put "[screenshots]" in a commit message on a branch other than main to save the new
+      # screenshots into docs/ios/ on that branch.
+      - name: Commit screenshots
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main' && contains(github.event.head_commit.message, '[screenshots]')
+        run: |
+          mkdir -p docs/ios
+          cp ios-test-output/*.png docs/ios/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ios
+          git diff --cached --quiet || git commit -m "Update iPhone screenshots"
+          git push

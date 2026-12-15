@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- iPhone app icon: full-bleed square (iOS rounds the corners itself). Ovid: a broken Doric column drawn in glowing green phosphor on a dark screen. -->
+  <defs>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="soft"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="wideBlur"/>
+      <feComponentTransfer in="wideBlur" result="wide"><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+      <feMerge><feMergeNode in="wide"/><feMergeNode in="soft"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="screen" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#0c2412"/>
+      <stop offset="1" stop-color="#020602"/>
+    </radialGradient>
+    <clipPath id="tile"><rect x="0" y="0" width="128" height="128"/></clipPath>
+  </defs>
+
+  <rect x="0" y="0" width="128" height="128" fill="url(#screen)"/>
+
+  <g transform="translate(64 66) scale(0.92) translate(-64 -64)"><g filter="url(#glow)" fill="none" stroke="#33ff66" stroke-linejoin="round" stroke-linecap="round">
+    <!-- steps (stylobate) -->
+    <path stroke-width="3.4" d="M22 106 H106 M28 100 H100 M22 106 V100 H28 M106 106 V100 H100"/>
+    <!-- column outline: abacus, echinus, tapering shaft, with the upper right broken away -->
+    <path stroke-width="3.6" d="
+      M42 99 L46 41
+      C41 40 37 37 36 33 L32 33 L32 23 L64 23
+      L68 30 L64 35 L72 40 L68 47 L77 52 L74 58 L84 64
+      L86 99 Z"/>
+    <!-- annulet under the echinus, stopping at the break -->
+    <path stroke-width="3" d="M46 41 H69"/>
+    <!-- fluting -->
+    <path stroke-width="2.2" d="M53 46 V96 M60 44 V96 M67 50 V96 M75 60 V96"/>
+    <!-- crack -->
+    <path stroke-width="2.2" d="M68 47 L63 56 L66 63 L61 72"/>
+    <!-- fallen fragment and rubble -->
+    <path stroke-width="3" d="M89 99 L91 89 L99 85 L106 90 L104 99 Z"/>
+    <path stroke-width="3" d="M16 106 L18 102 L21 104 M110 106 L112 103 L114 106"/>
+  </g></g>
+
+  <!-- scanlines -->
+  <g clip-path="url(#tile)" fill="#000" opacity="0.22">
+    <rect x="0" y="12" width="128" height="1.4"/><rect x="0" y="18" width="128" height="1.4"/>
+    <rect x="0" y="24" width="128" height="1.4"/><rect x="0" y="30" width="128" height="1.4"/>
+    <rect x="0" y="36" width="128" height="1.4"/><rect x="0" y="42" width="128" height="1.4"/>
+    <rect x="0" y="48" width="128" height="1.4"/><rect x="0" y="54" width="128" height="1.4"/>
+    <rect x="0" y="60" width="128" height="1.4"/><rect x="0" y="66" width="128" height="1.4"/>
+    <rect x="0" y="72" width="128" height="1.4"/><rect x="0" y="78" width="128" height="1.4"/>
+    <rect x="0" y="84" width="128" height="1.4"/><rect x="0" y="90" width="128" height="1.4"/>
+    <rect x="0" y="96" width="128" height="1.4"/><rect x="0" y="102" width="128" height="1.4"/>
+    <rect x="0" y="108" width="128" height="1.4"/><rect x="0" y="114" width="128" height="1.4"/>
+  </g>
+</svg>
