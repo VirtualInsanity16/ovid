@@ -11,14 +11,7 @@ on:
       - "src/Ovid/Fonts/**"
       - "tests/Ovid.Tests/**"
       - "scripts/ios-simulator-test.sh"
-      - ".github/workflows/ios.yml"
-  pull_request:
-    paths:
-      - "src/Ovid.iOS/**"
-      - "src/Ovid.Core/**"
-      - "src/Ovid/Fonts/**"
-      - "tests/Ovid.Tests/**"
-      - "scripts/ios-simulator-test.sh"
+      - "scripts/ci-step.sh"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
 
@@ -33,28 +26,31 @@ jobs:
     permissions:
       contents: write   # only used to commit screenshots when a commit message asks for it
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Use the newest Xcode on the machine
         run: |
+          ls -d /Applications/Xcode*.app
           XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)
+          echo "::notice title=Xcode::Using $XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
       - name: Install the .NET iOS tools
-        run: dotnet workload install ios
+        run: scripts/ci-step.sh "Install iOS tools" dotnet workload install ios
 
       - name: Unit tests (code shared with the Linux app)
-        run: dotnet test tests/Ovid.Tests
+        run: scripts/ci-step.sh "Unit tests" dotnet test tests/Ovid.Tests
 
       # ValidateXcodeVersion=false lets the build use whichever recent Xcode the Mac has,
       # even if it is a point release behind what the .NET iOS tools were made with.
       - name: Build for the iOS Simulator
         run: >
+          scripts/ci-step.sh "Simulator build"
           dotnet build src/Ovid.iOS -c Debug -r iossimulator-arm64
           -p:ValidateXcodeVersion=false
 
@@ -63,21 +59,21 @@ jobs:
 
       - name: Build for iPhone (unsigned)
         run: |
-          dotnet build src/Ovid.iOS -c Release -r ios-arm64 \
+          scripts/ci-step.sh "iPhone build" dotnet build src/Ovid.iOS -c Release -r ios-arm64 \
             -p:ValidateXcodeVersion=false -p:EnableCodeSigning=false
           mkdir -p dist/Payload
           cp -R src/Ovid.iOS/bin/Release/net10.0-ios/ios-arm64/Ovid.app dist/Payload/
           (cd dist && zip -qry Ovid-unsigned.ipa Payload)
           ls -l dist/Ovid-unsigned.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios-screenshots-and-selftest
           path: ios-test-output/
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Ovid-unsigned-ipa
           path: dist/Ovid-unsigned.ipa
